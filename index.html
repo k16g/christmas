@@ -3,384 +3,389 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>kitten.py — Merry Christmas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <title>For You</title>
   <style>
     :root {
-      --bg: #06080d;
-      --panel: #0c1018;
-      --border: #1e2636;
-      --text: #c9d1d9;
-      --muted: #6e7681;
-      --accent: #f5c542;
+      --bg: #060608;
+      --panel: #0d0f14;
+      --border: #1e222d;
+      --text: #e5e7eb;
+      --muted: #7c8598;
+      --accent: #ff6b9d;
+      --gold: #ffd166;
       --green: #4ade80;
-      --pink: #f472b6;
-      --cyan: #38bdf8;
-      --red: #f87171;
+      --red: #ef4444;
+      --blue: #60a5fa;
+      --purple: #c084fc;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     html, body {
-      background: #030407;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      height: 100%;
       width: 100%;
+      height: 100%;
+      background: #020203;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .phone-frame {
+    .app {
       position: relative;
       width: 100%;
-      max-width: 430px;
       height: 100dvh;
-      max-height: 920px;
+      max-width: 460px;
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
       overflow: hidden;
+      border-left: 1px solid #12141a;
+      border-right: 1px solid #12141a;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
     }
 
-    .canvas-wrap {
+    /* TOP: ASCII STAGE (~62%) */
+    .stage-wrap {
       position: relative;
-      flex: 1 1 auto;
-      min-height: 0;
+      flex: 0 0 62%;
       width: 100%;
-      background: radial-gradient(circle at 75% 18%, rgba(255, 200, 80, 0.08), transparent 40%), #05070b;
+      background: radial-gradient(circle at 50% 42%, #11131a 0%, #060608 72%);
       overflow: hidden;
+      cursor: pointer;
     }
 
-    canvas {
+    canvas#stage {
       display: block;
       width: 100%;
       height: 100%;
     }
 
-    .overlay {
+    .sound-badge {
       position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(5, 7, 11, 0.72);
-      backdrop-filter: blur(4px);
-      z-index: 20;
-      gap: 14px;
-      transition: opacity 0.3s ease;
-    }
-
-    .overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .play-btn {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      background: rgba(15, 20, 30, 0.85);
-      color: var(--accent);
-      font-size: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 0 28px rgba(245, 197, 66, 0.35);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      padding-left: 5px;
-    }
-
-    .play-btn:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 38px rgba(245, 197, 66, 0.55);
-    }
-
-    .overlay-label {
-      font-size: 13px;
-      color: #f3f4f6;
-      letter-spacing: 0.04em;
-    }
-
-    .overlay-sub {
+      top: 10px;
+      right: 10px;
       font-size: 11px;
       color: var(--muted);
+      background: rgba(13, 15, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.2s ease, border-color 0.2s ease;
     }
 
-    .status-bar {
-      background: #0a0e16;
+    .sound-badge.on {
+      color: var(--gold);
+      border-color: rgba(255, 209, 102, 0.35);
+    }
+
+    .replay-btn {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: rgba(13, 15, 20, 0.88);
+      color: #fff;
+      border: 1px solid rgba(255, 107, 157, 0.55);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease, background 0.2s ease;
+      box-shadow: 0 0 20px rgba(255, 107, 157, 0.2);
+    }
+
+    .replay-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .replay-btn:hover {
+      background: rgba(255, 107, 157, 0.2);
+    }
+
+    /* MIDDLE: LIVE TELEMETRY HUD */
+    .hud {
+      flex: 0 0 auto;
+      background: #0a0c11;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 10.5px;
+      padding: 7px 12px;
+      font-size: 11px;
       line-height: 1.45;
+      color: var(--muted);
       display: flex;
       flex-direction: column;
       gap: 2px;
-      flex-shrink: 0;
+      user-select: none;
     }
 
-    .status-row {
+    .hud-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
+      white-space: nowrap;
     }
 
-    .status-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
+    .hud-recipient {
+      color: #f3f4f6;
+      font-weight: 600;
+    }
+
+    .hud-file {
+      color: var(--accent);
+      background: rgba(255, 107, 157, 0.12);
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+    }
+
+    .hud-stats {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .hud-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #cbd5e1;
+      font-size: 10.5px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 8px var(--green);
-      margin-right: 5px;
-      vertical-align: middle;
+      animation: pulseDot 1.2s ease-in-out infinite;
     }
 
-    .status-muted { color: var(--muted); }
-    .status-bright { color: #e5e7eb; }
-
-    .code-panel {
-      background: var(--panel);
-      height: 190px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    .code-header {
-      padding: 5px 12px;
-      border-bottom: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--accent);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #090d14;
-    }
-
-    .code-scroll {
-      flex: 1;
-      overflow: hidden;
+    /* BOTTOM: SYNCHRONIZED CODE DRAWER (~32%) */
+    .code-drawer {
       position: relative;
-      padding: 8px 10px;
-      font-size: 10.5px;
+      flex: 1 1 auto;
+      background: var(--panel);
+      overflow: hidden;
+      padding: 10px 0;
+      font-size: 11px;
       line-height: 1.55;
     }
 
-    .code-inner {
+    .code-drawer::before,
+    .code-drawer::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .code-drawer::before {
+      top: 0;
+      background: linear-gradient(to bottom, var(--panel), transparent);
+    }
+
+    .code-drawer::after {
+      bottom: 0;
+      background: linear-gradient(to top, var(--panel), transparent);
+    }
+
+    .code-scroll {
       will-change: transform;
-      transition: transform 0.25s linear;
+      padding: 0 12px;
+      transition: transform 0.25s ease-out;
     }
 
     .code-line {
       display: flex;
       gap: 10px;
-      white-space: pre;
       padding: 0 4px;
       border-radius: 3px;
+      white-space: pre;
+      opacity: 0.42;
+      transition: opacity 0.25s ease, background 0.25s ease;
     }
 
     .code-line.active {
-      background: rgba(245, 197, 66, 0.08);
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.045);
     }
 
-    .ln { color: #4b5563; width: 18px; text-align: right; user-select: none; }
-    .kw { color: #f472b6; }
-    .fn { color: #60a5fa; }
-    .str { color: #86efac; }
-    .num { color: #fbbf24; }
-    .cm { color: #6b7280; font-style: italic; }
-
-    .top-actions {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      display: flex;
-      gap: 6px;
-      z-index: 15;
+    .ln {
+      width: 20px;
+      text-align: right;
+      color: #464e61;
+      flex-shrink: 0;
+      user-select: none;
     }
 
-    .chip-btn {
-      background: rgba(12, 16, 24, 0.78);
-      border: 1px solid var(--border);
-      color: #d1d5db;
-      font-family: inherit;
-      font-size: 10px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .kw { color: var(--purple); }
+    .fn { color: var(--blue); }
+    .str { color: var(--gold); }
+    .num { color: #fb923c; }
+    .cm { color: #546078; font-style: italic; }
+    .op { color: var(--accent); }
   </style>
 </head>
 <body>
-  <div class="phone-frame">
-    <div class="canvas-wrap" id="canvasWrap">
-      <div class="top-actions">
-        <button class="chip-btn" id="muteBtn" title="Toggle Sound">🔊 Sound</button>
-        <button class="chip-btn" id="nameBtn" title="Change Recipient">✎ Name</button>
-      </div>
-      <canvas id="scene"></canvas>
+  <div class="app">
+    <div class="stage-wrap" id="stageWrap" title="Tap to toggle gentle sound">
+      <canvas id="stage"></canvas>
+      <button class="sound-badge" id="soundBtn" type="button">🔇 sound off</button>
+      <button class="replay-btn" id="replayBtn" type="button">↻ Watch again</button>
+    </div>
 
-      <div class="overlay" id="startOverlay">
-        <button class="play-btn" id="playBtn" aria-label="Play animation">▶</button>
-        <div class="overlay-label" id="overlayTitle">Play for Swani</div>
-        <div class="overlay-sub">tap to start with sound</div>
+    <div class="hud">
+      <div class="hud-row">
+        <span class="hud-recipient" id="hudRecipient">for Alex</span>
+        <span class="hud-file" id="hudFile">kitten.py</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-stats" id="hudStats">frame 0   characters 0   t 0.0s</span>
+        <span class="hud-status"><span class="dot"></span><span id="hudState">running · 30 fps</span></span>
       </div>
     </div>
 
-    <div class="status-bar">
-      <div class="status-row">
-        <span class="status-bright" id="forLabel">for Swani</span>
-        <span class="status-muted"><span class="status-dot" id="runDot"></span><span id="runState">ready</span> • 30 fps</span>
-      </div>
-      <div class="status-row status-muted">
-        <span id="metricsLabel">frame 0    characters 0    t 0.00s</span>
-      </div>
-    </div>
-
-    <div class="code-panel">
-      <div class="code-header">
-        <span>kitten.py</span>
-        <span style="color:#6e7681;font-size:10px;">utf-8 • python3</span>
-      </div>
-      <div class="code-scroll">
-        <div class="code-inner" id="codeInner"></div>
-      </div>
+    <div class="code-drawer">
+      <div class="code-scroll" id="codeScroll"></div>
     </div>
   </div>
 
   <script>
-    // Recipient via ?for=Name
-    const params = new URLSearchParams(window.location.search);
-    let recipient = (params.get('for') || 'Swani').trim().slice(0, 18) || 'Swani';
+    // =========================================================
+    // CUSTOMER CONFIG — Edit only this block to personalize
+    // =========================================================
+    const CONFIG = {
+      recipientName: "Alex",
+      greetingLine: "Merry Christmas",
+      occasion: "holiday",
+      microText: "mew!",
+      palette: {
+        bg: "#060608",
+        primary: "#f3f4f6",
+        furShade: "#9ca3af",
+        furDark: "#4b5563",
+        accent: "#ff6b9d",
+        gold: "#ffd166",
+        eyes: "#4ade80",
+        ribbon: "#ef4444",
+        tree: "#34d399",
+        codeBg: "#0d0f14"
+      },
+      durationSeconds: 24,
+      fps: 30,
+      fileNameLabel: "kitten.py",
+      soundEnabled: true
+    };
 
-    const forLabel = document.getElementById('forLabel');
-    const overlayTitle = document.getElementById('overlayTitle');
-    const metricsLabel = document.getElementById('metricsLabel');
-    const runState = document.getElementById('runState');
-    const startOverlay = document.getElementById('startOverlay');
-    const playBtn = document.getElementById('playBtn');
-    const muteBtn = document.getElementById('muteBtn');
-    const nameBtn = document.getElementById('nameBtn');
-    const codeInner = document.getElementById('codeInner');
+    // Update page title & HUD labels from CONFIG
+    document.title = `${CONFIG.greetingLine}, ${CONFIG.recipientName}`;
+    document.getElementById("hudRecipient").textContent = `for ${CONFIG.recipientName}`;
+    document.getElementById("hudFile").textContent = CONFIG.fileNameLabel;
 
-    function updateRecipientUI() {
-      forLabel.textContent = `for ${recipient}`;
-      overlayTitle.textContent = `Play for ${recipient}`;
-      document.title = `kitten.py — Merry Christmas ${recipient}`;
-    }
-    updateRecipientUI();
-
-    nameBtn.addEventListener('click', () => {
-      const next = prompt('Enter recipient name:', recipient);
-      if (next && next.trim()) {
-        recipient = next.trim().slice(0, 18);
-        const url = new URL(window.location.href);
-        url.searchParams.set('for', recipient);
-        window.history.replaceState({}, '', url);
-        updateRecipientUI();
-      }
-    });
-
-    // Code lines for kitten.py scroller
+    // =========================================================
+    // SYNCHRONIZED CODE DRAWER SCRIPT
+    // =========================================================
     const CODE_LINES = [
-      { t: 0.0, html: '<span class="kw">def</span> <span class="fn">fur</span>(cell):' },
-      { t: 0.3, html: '    <span class="cm"># shade from the outline inwards</span>' },
-      { t: 0.6, html: '    wait = <span class="num">0.9</span> * depth(cell) / DEEPEST' },
-      { t: 0.9, html: '    <span class="kw">return</span> glyph(shade(cell), <span class="num">2.35</span> + wait)' },
-      { t: 1.5, html: '' },
-      { t: 1.6, html: '<span class="kw">def</span> <span class="fn">bulbs</span>():' },
-      { t: 1.9, html: '    <span class="kw">for</span> i, spot <span class="kw">in</span> enumerate(string):' },
-      { t: 2.2, html: '        color = PASTEL[i % <span class="num">5</span>]' },
-      { t: 2.5, html: '        <span class="kw">yield</span> bulb(spot, color)' },
-      { t: 3.0, html: '' },
-      { t: 3.1, html: '<span class="kw">def</span> <span class="fn">room</span>(t):' },
-      { t: 3.4, html: '    <span class="cm"># light spreads out from the star</span>' },
-      { t: 3.8, html: '    ring = <span class="num">1050</span> * (t - <span class="num">1.32</span>)' },
-      { t: 4.2, html: '    <span class="kw">for</span> cell <span class="kw">in</span> WINDOW + TREE + GIFTS:' },
-      { t: 4.6, html: '        <span class="kw">if</span> far(cell, STAR) &lt; ring:' },
-      { t: 5.0, html: '            <span class="kw">yield</span> cell' },
-      { t: 5.5, html: '' },
-      { t: 5.6, html: '<span class="kw">def</span> <span class="fn">snow</span>(t):' },
-      { t: 6.0, html: '    <span class="kw">for</span> flake <span class="kw">in</span> range(<span class="num">120</span>):' },
-      { t: 6.3, html: '        <span class="kw">yield</span> fall(flake, t)' },
-      { t: 6.8, html: '' },
-      { t: 7.0, html: '<span class="kw">def</span> <span class="fn">face</span>(t):' },
-      { t: 7.3, html: '    <span class="kw">if</span> t &lt; <span class="num">6.0</span>: <span class="kw">return</span> <span class="str">"asleep"</span>' },
-      { t: 7.8, html: '    <span class="kw">if</span> <span class="num">8.6</span> &lt; t &lt; <span class="num">9.3</span>: <span class="kw">return</span> <span class="str">"mew!"</span>' },
-      { t: 8.4, html: '    <span class="kw">return</span> <span class="str">"wide awake"</span>' },
-      { t: 9.0, html: '' },
-      { t: 9.2, html: '<span class="kw">def</span> <span class="fn">head</span>(t):' },
-      { t: 9.6, html: '    <span class="cm"># a spring, so it overshoots</span>' },
-      { t: 10.0, html: '    pull = goal(t) - angle' },
-      { t: 10.5, html: '    speed += (pull * <span class="num">404</span> - speed * <span class="num">16</span>) * DT' },
-      { t: 11.0, html: '    <span class="kw">return</span> angle + speed * DT' },
-      { t: 11.5, html: '' },
-      { t: 11.8, html: '<span class="kw">def</span> <span class="fn">bauble</span>(t):' },
-      { t: 12.2, html: '    <span class="kw">if</span> t &lt; <span class="num">7.7</span>: <span class="kw">return</span> <span class="num">0.16</span> * sin(<span class="num">2.3</span> * t)' },
-      { t: 12.8, html: '    <span class="kw">return</span> <span class="num">0.7</span> * exp(<span class="num">-1.2</span>*(t-<span class="num">7.7</span>)) * sin(<span class="num">3</span>*t)' },
-      { t: 13.5, html: '' },
-      { t: 13.8, html: '<span class="kw">def</span> <span class="fn">hearts</span>():' },
-      { t: 14.3, html: '    <span class="kw">for</span> beat <span class="kw">in</span> range(<span class="num">12</span>):' },
-      { t: 14.8, html: '        <span class="kw">yield</span> heart(<span class="num">9.3</span> + <span class="num">0.55</span> * beat)' },
-      { t: 16.0, html: '' },
-      { t: 16.5, html: '<span class="kw">def</span> <span class="fn">greeting</span>():' },
-      { t: 17.0, html: '    <span class="cm"># written by hand, for one person</span>' },
-      { t: 17.6, html: '    <span class="kw">yield</span> write(<span class="str">"Merry Christmas"</span>, <span class="num">9.0</span>)' },
-      { t: 18.2, html: '    <span class="kw">yield</span> write(FOR, <span class="num">10.1</span>)' },
-      { t: 19.0, html: '' },
-      { t: 19.5, html: '<span class="kw">def</span> <span class="fn">main</span>():' },
-      { t: 20.0, html: '    t = <span class="num">0.0</span>' },
-      { t: 20.5, html: '    <span class="kw">while</span> t &lt; <span class="num">23.0</span>:' },
-      { t: 21.0, html: '        draw(room(t))' },
-      { t: 21.5, html: '        draw(kitten(t, face(t), head(t)))' },
-      { t: 22.0, html: '        draw(greeting())' },
+      { t: 0.0, html: `<span class="cm"># ${CONFIG.fileNameLabel} — for ${CONFIG.recipientName}</span>` },
+      { t: 0.0, html: `<span class="kw">from</span> winter <span class="kw">import</span> star, snow, warmth` },
+      { t: 0.5, html: `` },
+      { t: 0.5, html: `<span class="kw">def</span> <span class="fn">room</span>(t):` },
+      { t: 1.0, html: `    sky <span class="op">=</span> twinkle(windows, seed<span class="op">=</span><span class="num">42</span>)` },
+      { t: 1.5, html: `    tree <span class="op">=</span> radiate_lights(star, t)` },
+      { t: 2.0, html: `    <span class="kw">return</span> snow_drift(sky <span class="op">+</span> tree)` },
+      { t: 2.5, html: `` },
+      { t: 2.8, html: `<span class="kw">def</span> <span class="fn">fur</span>(cell, depth):` },
+      { t: 3.3, html: `    ramp <span class="op">=</span> <span class="str">"@%#*+=-:."</span>` },
+      { t: 3.8, html: `    <span class="kw">return</span> flood_fill(cell, wait<span class="op">=</span>depth)` },
+      { t: 4.3, html: `` },
+      { t: 4.6, html: `<span class="kw">def</span> <span class="fn">face</span>(t):` },
+      { t: 5.2, html: `    eyes <span class="op">=</span> open_wide(color<span class="op">=</span><span class="str">"emerald"</span>)` },
+      { t: 5.8, html: `    gloss <span class="op">=</span> specular_dot(offset<span class="op">=</span><span class="num">-1</span>)` },
+      { t: 6.4, html: `    <span class="kw">return</span> blink(eyes, at<span class="op">=</span>[<span class="num">5.4</span>, <span class="num">9.2</span>, <span class="num">15.0</span>])` },
+      { t: 7.0, html: `` },
+      { t: 7.2, html: `<span class="kw">def</span> <span class="fn">head</span>(t):` },
+      { t: 7.8, html: `    tilt <span class="op">=</span> spring(target<span class="op">=</span>bauble, k<span class="op">=</span><span class="num">0.14</span>)` },
+      { t: 8.4, html: `    say(<span class="str">"${CONFIG.microText}"</span>, float_up<span class="op">=</span><span class="kw">True</span>)` },
+      { t: 9.2, html: `    <span class="kw">return</span> bow_tie(color<span class="op">=</span><span class="str">"crimson"</span>, sway<span class="op">=</span>tilt)` },
+      { t: 10.0, html: `` },
+      { t: 10.4, html: `<span class="kw">def</span> <span class="fn">hearts</span>(t):` },
+      { t: 11.0, html: `    pulse <span class="op">=</span> <span class="num">1.0</span> <span class="op">+</span> <span class="num">0.12</span> <span class="op">*</span> sin(t <span class="op">*</span> <span class="num">4</span>)` },
+      { t: 11.8, html: `    <span class="kw">return</span> emit([<span class="str">"♥"</span>, <span class="str">"*"</span>, <span class="str">"+"</span>], pulse)` },
+      { t: 12.4, html: `` },
+      { t: 12.8, html: `<span class="kw">def</span> <span class="fn">greeting</span>(t):` },
+      { t: 13.4, html: `    line1 <span class="op">=</span> <span class="str">"${CONFIG.greetingLine}"</span>` },
+      { t: 14.2, html: `    line2 <span class="op">=</span> <span class="str">"${CONFIG.recipientName}"</span>` },
+      { t: 15.0, html: `    <span class="kw">return</span> bloom(line1, gold) <span class="op">+</span> bloom(line2, pink)` },
+      { t: 16.5, html: `` },
+      { t: 17.0, html: `<span class="kw">def</span> <span class="fn">tail</span>(t):` },
+      { t: 18.0, html: `    <span class="kw">return</span> curl(sin(t <span class="op">*</span> <span class="num">2.1</span>) <span class="op">*</span> <span class="num">0.6</span>)` },
+      { t: 19.5, html: `` },
+      { t: 20.0, html: `<span class="kw">while</span> warm:` },
+      { t: 21.0, html: `    render(room(t), kitten(t), greeting(t))` },
+      { t: 22.5, html: `    sleep(<span class="num">1</span> / <span class="num">${CONFIG.fps}</span>)` }
     ];
 
+    const codeScrollEl = document.getElementById("codeScroll");
     CODE_LINES.forEach((line, idx) => {
-      const div = document.createElement('div');
-      div.className = 'code-line';
-      div.innerHTML = `<span class="ln">${idx + 1}</span><span>${line.html}</span>`;
-      codeInner.appendChild(div);
+      const div = document.createElement("div");
+      div.className = "code-line";
+      div.dataset.t = line.t;
+      div.innerHTML = `<span class="ln">${String(idx + 1).padStart(2, "0")}</span><span>${line.html || " "}</span>`;
+      codeScrollEl.appendChild(div);
     });
-    const codeLineEls = Array.from(codeInner.children);
+    const codeLineEls = Array.from(codeScrollEl.children);
 
-    // Web Audio API Synthesizer
+    // =========================================================
+    // OPTIONAL WEB AUDIO CHIMES (No external MP3 needed)
+    // =========================================================
     let audioCtx = null;
-    let muted = false;
-    const triggeredSounds = new Set();
+    let soundOn = false;
+    const soundBtn = document.getElementById("soundBtn");
+    const triggeredCues = new Set();
 
     function ensureAudio() {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    function playNote(freq, startOffset, duration, vol = 0.06, type = 'sine') {
-      if (!audioCtx || muted) return;
-      const now = audioCtx.currentTime + startOffset;
+    function playChime(freq, duration = 0.25, gainVal = 0.04, type = "sine") {
+      if (!soundOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -388,515 +393,451 @@
       osc.stop(now + duration + 0.02);
     }
 
-    function playMew() {
-      if (!audioCtx || muted) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(620, now);
-      osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
-      osc.frequency.exponentialRampToValueAtTime(740, now + 0.28);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.32);
+    function toggleSound() {
+      if (!CONFIG.soundEnabled) return;
+      ensureAudio();
+      soundOn = !soundOn;
+      soundBtn.classList.toggle("on", soundOn);
+      soundBtn.textContent = soundOn ? "🔊 sound on" : "🔇 sound off";
+      if (soundOn) playChime(659.25, 0.22, 0.04);
     }
 
-    function playClink() {
-      playNote(1860, 0, 0.25, 0.05, 'sine');
-      playNote(2790, 0.01, 0.18, 0.03, 'triangle');
-    }
-
-    function playMusicBox() {
-      const notes = [
-        [659.25, 0.0, 0.4], [659.25, 0.45, 0.4], [659.25, 0.9, 0.7],
-        [659.25, 1.7, 0.4], [659.25, 2.15, 0.4], [659.25, 2.6, 0.7],
-        [659.25, 3.4, 0.4], [783.99, 3.85, 0.4], [523.25, 4.3, 0.55], [587.33, 4.9, 0.25], [659.25, 5.2, 0.9],
-        [698.46, 6.3, 0.4], [698.46, 6.75, 0.4], [698.46, 7.2, 0.5], [698.46, 7.75, 0.35],
-        [698.46, 8.2, 0.4], [659.25, 8.65, 0.4], [659.25, 9.1, 0.4], [659.25, 9.55, 0.25],
-        [659.25, 9.85, 0.4], [587.33, 10.3, 0.4], [587.33, 10.75, 0.4], [659.25, 11.2, 0.4], [587.33, 11.65, 0.7], [783.99, 12.4, 0.8]
-      ];
-      notes.forEach(([f, off, d]) => playNote(f, off + 0.5, d, 0.032, 'sine'));
-    }
-
-    muteBtn.addEventListener('click', () => {
-      muted = !muted;
-      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSound();
+    });
+    document.getElementById("stageWrap").addEventListener("click", () => {
+      if (!soundOn) toggleSound();
     });
 
-    // Canvas Setup
-    const canvas = document.getElementById('scene');
-    const ctx = canvas.getContext('2d');
-    const wrap = document.getElementById('canvasWrap');
+    // =========================================================
+    // HIGH-DPI ASCII CANVAS ENGINE
+    // =========================================================
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const hudStats = document.getElementById("hudStats");
+    const hudState = document.getElementById("hudState");
+    const replayBtn = document.getElementById("replayBtn");
 
-    let W = 0, H = 0, DPR = 1;
+    // Grid dimensions (mobile-first dense ASCII stage)
+    const COLS = 56;
+    const ROWS = 34;
+    let cellW = 7;
+    let cellH = 12;
+    let fontSize = 11;
+
     function resize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = wrap.clientWidth;
-      H = wrap.clientHeight;
-      canvas.width = Math.floor(W * DPR);
-      canvas.height = Math.floor(H * DPR);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cellW = rect.width / COLS;
+      cellH = rect.height / ROWS;
+      fontSize = Math.max(8, Math.min(cellW * 1.65, cellH * 0.92));
+      ctx.font = `600 ${fontSize.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
     }
-    window.addEventListener('resize', resize);
+
+    window.addEventListener("resize", resize);
     resize();
 
-    // Cute Tabby Kitten ASCII Template (based on reference)
-    const KITTEN_ART = [
-      "            /\\                /\\            ",
-      "           /++\\              /++\\           ",
-      "          /+##+\\____________/+##+\\          ",
-      "         /+#@%#***===--===***#%@#+\\         ",
-      "        /+@@##*---%%%%%%%%---*##@@+\\        ",
-      "       /*%@#*===%%%%%%%%%%%%===*#@%*\\       ",
-      "      /**%#*---%%%%@@@@@@%%%%---*#%**|      ",
-      "     |**%#===%%%@@@@@@@@@@@@%%%===#%**      ",
-      "     |*#%---%%@@@@@@@@@@@@@@@@%%---%#*|     ",
-      "    |**#*==%%@@@@  @@@@@@  @@@@%%==*#**|    ",
-      "    |*#%==%%@@@    @@@@@@    @@@%%==%#*|    ",
-      "    |**#*==%%@@@@  @@@@@@  @@@@%%==*#**|    ",
-      "     |*#%---%%@@@@@@@@@@@@@@@@%%---%#*|     ",
-      "      \\**%#*---%%%@@====@@%%%---*#%**/      ",
-      "       \\**%%#*==%%%@@**@@%%%==*#%%**/       ",
-      "        \\***%%%*===RRRRRR===*%%%***/        ",
-      "         \\****#RRRRRRRRRRRRRR#****/         ",
-      "          |**##*===RRRRRR===*##**|          ",
-      "         |**%#===%%@@@@@@%%===#%**|         ",
-      "        |**%#--%%@@@@@@@@@@%%--#%**|        ",
-      "       |**%#--%%@@@@@@@@@@@@%%--#%**|       ",
-      "      |**%#--%%@@@@@@@@@@@@@@%%--#%**|      ",
-      "     |**%#--%%@@@@@@@@@@@@@@@@%%--#%**|     ",
-      "     |**%#--%%@@@@@@@@@@@@@@@@%%--#%**|     ",
-      "     |**%#--%%@@@@@@@@@@@@@@@@%%--#%**|  /^\\",
-      "     \\**%#==%%@@@@@@@@@@@@@@@@%%==#%**/ /@%/|",
-      "      \\**%#===%%%@@@@@@@@@@%%%===#%**/ /%@%/ ",
-      "       \\__________________________________/  "
-    ];
+    // Deterministic pseudo-random helper
+    function hash(n) {
+      const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
 
-    // Pre-generate snow flakes
-    const SNOW = Array.from({ length: 85 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      speed: 0.03 + Math.random() * 0.06,
-      ch: Math.random() > 0.5 ? '*' : '.',
-      size: 7 + Math.random() * 4
+    // Seeded snow particles
+    const snow = Array.from({ length: 34 }, (_, i) => ({
+      x: hash(i * 3.1) * COLS,
+      y: hash(i * 7.3) * ROWS,
+      speed: 1.6 + hash(i * 11.7) * 2.2,
+      drift: hash(i * 5.9) * Math.PI * 2,
+      ch: hash(i * 2.3) > 0.5 ? "*" : "."
     }));
 
-    // Pre-generate hearts
-    const HEARTS = Array.from({ length: 7 }, (_, i) => ({
-      start: 8.8 + i * 0.75,
-      xOff: (i % 2 === 0 ? -1 : 1) * (18 + (i * 17) % 45),
-      scale: 0.8 + (i % 3) * 0.25
+    // Seeded floating hearts
+    const hearts = Array.from({ length: 8 }, (_, i) => ({
+      baseX: 16 + hash(i * 13.7) * 24,
+      baseY: 10 + hash(i * 17.9) * 14,
+      phase: hash(i * 4.3) * Math.PI * 2,
+      speed: 0.7 + hash(i * 9.1) * 0.8
     }));
 
-    // Tree lights
-    const TREE_LIGHTS = [];
-    for (let row = 0; row < 18; row++) {
-      const count = 1 + Math.floor(row * 1.15);
-      for (let c = 0; c < count; c++) {
-        const fx = (c - (count - 1) / 2) / Math.max(1, row * 0.9 + 1);
-        const palette = ['#f5c542', '#f87171', '#60a5fa', '#4ade80', '#f472b6'];
-        TREE_LIGHTS.push({
-          rx: fx,
-          ry: row / 17,
-          color: palette[(row * 7 + c * 3) % palette.length],
-          phase: Math.random() * Math.PI * 2,
-          isBulb: Math.random() > 0.35
-        });
+    // Buffer helpers
+    let grid = [];
+    let charCount = 0;
+
+    function clearGrid() {
+      grid = new Array(COLS * ROWS);
+      charCount = 0;
+    }
+
+    function setCell(x, y, ch, color, glow = 0) {
+      const ix = Math.round(x);
+      const iy = Math.round(y);
+      if (ix < 0 || ix >= COLS || iy < 0 || iy >= ROWS || !ch || ch === " ") return;
+      grid[iy * COLS + ix] = { ch, color, glow };
+    }
+
+    function drawText(cx, y, text, color, glow = 0) {
+      const startX = Math.round(cx - text.length / 2);
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] !== " ") {
+          setCell(startX + i, y, text[i], color, glow);
+        }
       }
     }
 
-    // String lights around kitten base
-    const STRING_COLORS = ['#4ade80', '#60a5fa', '#f87171', '#facc15', '#c084fc'];
-
-    let playing = false;
-    let t = 0;
-    let lastTs = 0;
-    const DURATION = 23.0;
-
-    function startPlayback() {
-      ensureAudio();
-      triggeredSounds.clear();
-      t = 0;
-      playing = true;
-      lastTs = performance.now();
-      startOverlay.classList.add('hidden');
-      runState.textContent = 'running';
-      playMusicBox();
-    }
-
-    playBtn.addEventListener('click', startPlayback);
-
-    function drawStar(cx, cy, time, alpha) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      const pulse = 0.85 + 0.15 * Math.sin(time * 5);
-      const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 38 * pulse);
-      grad.addColorStop(0, 'rgba(255, 224, 102, 0.95)');
-      grad.addColorStop(0.35, 'rgba(245, 197, 66, 0.35)');
-      grad.addColorStop(1, 'rgba(245, 197, 66, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 38 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('★', cx, cy);
-      ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#fbbf24';
-      const rays = 8;
-      for (let i = 0; i < rays; i++) {
-        const a = (i / rays) * Math.PI * 2 + time * 0.4;
-        const r = 14 + 3 * Math.sin(time * 4 + i);
-        ctx.fillText('*', cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-      }
-      ctx.restore();
-    }
-
-    function drawRoom(time, starX, starY) {
-      const ring = Math.max(0, (time - 1.2) * 340);
-      if (ring <= 0) return 0;
-      let chars = 0;
-
-      // Window frame (left side)
-      const wx = W * 0.05;
-      const wy = H * 0.17;
-      const ww = W * 0.45;
-      const wh = H * 0.56;
-
-      const distWin = Math.hypot(wx + ww / 2 - starX, wy + wh / 2 - starY);
-      if (distWin < ring + 180) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(130, 88, 52, 0.65)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(wx, wy, ww, wh);
-        ctx.beginPath();
-        ctx.moveTo(wx + ww / 2, wy);
-        ctx.lineTo(wx + ww / 2, wy + wh);
-        ctx.moveTo(wx, wy + wh * 0.48);
-        ctx.lineTo(wx + ww, wy + wh * 0.48);
-        ctx.stroke();
-
-        // Subtle night sky dots & city lights
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
-        ctx.font = '7px "JetBrains Mono", monospace';
-        for (let i = 0; i < 42; i++) {
-          const sx = wx + 8 + ((i * 37) % (ww - 16));
-          const sy = wy + 12 + ((i * 53) % (wh * 0.68));
-          ctx.fillText(i % 3 === 0 ? '+' : '.', sx, sy);
-          chars++;
+    // =========================================================
+    // SCENE ART LAYERS
+    // =========================================================
+    function renderBackground(t) {
+      // Twinkling night sky & city skyline silhouettes
+      for (let x = 0; x < COLS; x++) {
+        const bHeight = 3 + Math.floor(hash(Math.floor(x / 3) * 19.3) * 5);
+        for (let y = ROWS - 2; y >= ROWS - 2 - bHeight; y--) {
+          if (x % 3 === 1 && y % 2 === 0 && hash(x * 7 + y * 13) > 0.35) {
+            const tw = 0.5 + 0.5 * Math.sin(t * 2.2 + x + y);
+            if (tw > 0.35) {
+              setCell(x, y, ".", tw > 0.78 ? CONFIG.palette.gold : "#334155", tw > 0.85 ? 4 : 0);
+            }
+          }
         }
-
-        // Falling snow inside window
-        ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
-        SNOW.forEach((f) => {
-          const fx = wx + 6 + f.x * (ww - 12);
-          const fy = wy + 6 + ((f.y + time * f.speed) % 1) * (wh - 12);
-          ctx.font = `${f.size}px "JetBrains Mono", monospace`;
-          ctx.fillText(f.ch, fx, fy);
-          chars++;
-        });
-        ctx.restore();
       }
 
-      // Christmas tree (right side)
-      const tx = starX;
-      const tyTop = starY + 18;
-      const treeH = H * 0.56;
-      const treeW = W * 0.42;
+      // Cozy Christmas tree on the right
+      const tx = 44;
+      const ty = 13;
+      const treeReveal = Math.min(1, Math.max(0, t / 2.6));
+      if (treeReveal > 0.05) {
+        // Top star
+        const starPulse = 0.65 + 0.35 * Math.sin(t * 4);
+        setCell(tx, ty - 1, "*", CONFIG.palette.gold, 8 * starPulse);
 
-      ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      TREE_LIGHTS.forEach((node) => {
-        const px = tx + node.rx * treeW * (0.15 + node.ry * 0.85);
-        const py = tyTop + node.ry * treeH;
-        if (Math.hypot(px - starX, py - starY) > ring) return;
-        const twinkle = 0.45 + 0.55 * Math.sin(time * 3.5 + node.phase);
-        if (node.isBulb) {
-          ctx.fillStyle = node.color;
-          ctx.globalAlpha = twinkle;
-          ctx.fillText('@', px, py);
-        } else {
-          ctx.fillStyle = '#22c55e';
-          ctx.globalAlpha = 0.35 + 0.25 * twinkle;
-          ctx.fillText('#', px, py);
+        const layers = 14;
+        for (let row = 0; row < layers; row++) {
+          const distRatio = row / layers;
+          if (distRatio > treeReveal) continue;
+          const halfW = Math.floor(row * 0.52) + 1;
+          for (let dx = -halfW; dx <= halfW; dx++) {
+            const px = tx + dx;
+            const py = ty + row;
+            const isEdge = Math.abs(dx) === halfW;
+            const isOrnament = hash(row * 17 + dx * 31) > 0.86;
+            if (isOrnament) {
+              const blink = Math.sin(t * 3.5 + row + dx * 2) > 0.1;
+              const col = blink ? (hash(dx + row) > 0.5 ? CONFIG.palette.accent : CONFIG.palette.gold) : CONFIG.palette.ribbon;
+              setCell(px, py, "o", col, blink ? 7 : 0);
+            } else {
+              setCell(px, py, isEdge ? (dx < 0 ? "/" : "\") : (row % 2 === 0 ? "#" : "*"), isEdge ? "#1f6f58" : "#155e4a", 0);
+            }
+          }
         }
-        chars++;
-      });
-      ctx.globalAlpha = 1;
-
-      // Dangling red/gold bauble on tree near kitten
-      const bAnchorX = W * 0.68;
-      const bAnchorY = H * 0.56;
-      if (Math.hypot(bAnchorX - starX, bAnchorY - starY) < ring) {
-        let sway = 0.14 * Math.sin(2.3 * time);
-        if (time > 7.7) {
-          sway = 0.65 * Math.exp(-1.1 * (time - 7.7)) * Math.sin(4.2 * (time - 7.7));
-        }
-        if (time > 14.2) {
-          sway += 0.5 * Math.exp(-1.0 * (time - 14.2)) * Math.sin(4.5 * (time - 14.2));
-        }
-        const bx = bAnchorX + Math.sin(sway) * 32;
-        const by = bAnchorY + Math.cos(sway) * 32;
-
-        ctx.strokeStyle = 'rgba(245, 197, 66, 0.7)';
-        ctx.beginPath();
-        ctx.moveTo(bAnchorX, bAnchorY);
-        ctx.lineTo(bx, by - 10);
-        ctx.stroke();
-
-        ctx.fillStyle = '#ef4444';
-        ctx.font = 'bold 11px "JetBrains Mono", monospace';
-        ctx.fillText('(*)', bx, by);
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '8px "JetBrains Mono", monospace';
-        ctx.fillText('(###)', bx, by + 9);
-        chars += 8;
+        // Trunk
+        setCell(tx, ty + layers, "|", "#78350f");
+        setCell(tx - 1, ty + layers, "|", "#78350f");
+        setCell(tx + 1, ty + layers, "|", "#78350f");
       }
 
-      return chars;
+      // Soft falling snow
+      for (const s of snow) {
+        const py = (s.y + t * s.speed) % ROWS;
+        const px = (s.x + Math.sin(t * 1.1 + s.drift) * 1.6 + COLS) % COLS;
+        setCell(px, py, s.ch, "rgba(226, 232, 240, 0.55)", 0);
+      }
+
+      // Floor horizon line
+      for (let x = 2; x < COLS - 2; x++) {
+        setCell(x, ROWS - 4, x % 4 === 0 ? "=" : "-", "#1f2937");
+      }
     }
 
-    function drawKitten(time) {
-      let chars = 0;
-      const centerX = W * 0.41;
-      const baseY = H * 0.85;
-      const cellW = Math.max(5.6, Math.min(7.4, W / 56));
-      const cellH = cellW * 1.48;
-      const startY = baseY - KITTEN_ART.length * cellH;
+    function renderKitten(t) {
+      // Base center position
+      const cx = 24;
+      const cy = 20;
 
-      // Subtle breathing bob & head tilt
-      const breathe = Math.sin(time * 2.2) * 1.4;
-      const tilt = time > 7.4 && time < 12.2 ? Math.sin((time - 7.4) * 1.2) * 0.06 : 0;
+      // Reveal wave (0 -> 2.5s)
+      const reveal = Math.min(1, t / 2.4);
 
-      const isAwake = time > 5.8;
-      const isBlinking = isAwake && (Math.sin(time * 1.1) > 0.96);
-      const isYawning = time > 4.2 && time < 5.4;
-      const isMewing = (time > 6.5 && time < 7.6) || (time > 14.8 && time < 15.9);
+      // Head tilt damped spring toward ornament around 6s-10s
+      let tiltX = 0;
+      if (t > 6.0 && t < 11.0) {
+        const local = t - 6.0;
+        tiltX = Math.sin(local * 4.5) * Math.exp(-local * 0.45) * 2.2;
+      }
 
-      ctx.save();
-      ctx.translate(centerX, baseY);
-      ctx.rotate(tilt);
-      ctx.translate(-centerX, -baseY);
+      // Gentle breathing
+      const breathe = Math.sin(t * 2.2) > 0.55 ? -0.35 : 0;
 
-      ctx.font = `${cellW * 1.38}px "JetBrains Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      // Blink timings
+      const isBlink = (t > 5.2 && t < 5.42) || (t > 9.1 && t < 9.32) || (t > 14.9 && t < 15.12) || (t > 20.4 && t < 20.62);
 
-      KITTEN_ART.forEach((rowStr, r) => {
-        const y = startY + r * cellH + (r < 17 ? breathe : 0);
-        for (let c = 0; c < rowStr.length; c++) {
-          const ch = rowStr[c];
-          if (ch === ' ') continue;
-          const x = centerX + (c - rowStr.length / 2) * cellW;
+      // Wide eyes awakening
+      const eyesOpen = t > 2.5;
 
-          // Progressive outline reveal at very start
-          if (time < 1.2) {
-            const threshold = (r / KITTEN_ART.length) * 1.0;
-            if (threshold > time) continue;
+      // Detailed shaded ASCII kitten sprite (centered around row 0)
+      const headLines = [
+        "   /\     /\   ",
+        "  /##\___/##\  ",
+        " /#%######%##\ ",
+        "|#%#  #  #%###|",
+        "|#  O   O  ###|",
+        "|#%   ^   %###|",
+        " \#%\___/%###/ ",
+        "  \=========/  "
+      ];
+
+      const bodyLines = [
+        "   /##@@@##\   ",
+        "  /##@@@@@##\  ",
+        " |#%@@@@@@@%#| ",
+        " |#%@@@@@@@%#| ",
+        " |#%#@@@@@#%#| ",
+        "  \###@@@###/  ",
+        "   (__) (__)   "
+      ];
+
+      // Draw head with wave reveal
+      headLines.forEach((line, r) => {
+        for (let c = 0; c < line.length; c++) {
+          const ch = line[c];
+          if (ch === " ") continue;
+          const depth = (r * 0.12) + Math.abs(c - 7) * 0.04;
+          if (depth > reveal * 1.35) continue;
+
+          const px = cx - 7 + c + Math.round(tiltX * 0.65);
+          const py = cy - 7 + r + Math.round(breathe);
+
+          let outCh = ch;
+          let color = CONFIG.palette.primary;
+          let glow = 0;
+
+          if (ch === "#") color = CONFIG.palette.furShade;
+          if (ch === "%") color = CONFIG.palette.furDark;
+
+          // Eyes with emerald color + specular highlight
+          if (r === 4 && (c === 4 || c === 8)) {
+            if (!eyesOpen || isBlink) {
+              outCh = "-";
+              color = CONFIG.palette.primary;
+            } else {
+              outCh = "@";
+              color = CONFIG.palette.eyes;
+              glow = 8;
+              // Crisp white specular dot inside eye
+              setCell(px, py - 1, ".", "#ffffff", 6);
+            }
           }
 
-          let color = '#e5e7eb';
-          if (r >= 1 && r <= 4 && (c < 17 || c > 27) && (ch === '+' || ch === '#')) {
-            color = '#f9a8d4'; // pink inner ears
-          } else if (ch === 'R') {
-            color = '#ef4444'; // red bow tie
-          } else if (r === 14 && (c === 21 || c === 22)) {
-            color = '#f472b6'; // pink nose
-          } else if (ch === '=' || ch === '-') {
-            color = '#94a3b8';
-          } else if (ch === '@' || ch === '%') {
-            color = '#f8fafc';
-          } else if (ch === '/' || ch === '\\' || ch === '_' || ch === '|') {
-            color = '#cbd5e1';
+          // Cute pink nose
+          if (r === 5 && c === 6) {
+            outCh = "v";
+            color = CONFIG.palette.accent;
+            glow = 4;
           }
 
-          ctx.fillStyle = color;
-          ctx.fillText(ch, x, y);
-          chars++;
+          setCell(px, py, outCh, color, glow);
         }
       });
 
-      // Oversized Emerald-Green Eyes Overlay
-      const eyeY = startY + 10.6 * cellH + breathe;
-      const eyeLX = centerX - 5.2 * cellW;
-      const eyeRX = centerX + 5.2 * cellW;
-      const lookX = time > 7.5 && time < 13.5 ? 2.5 : 0;
+      // Red ribbon bow right under the chin
+      if (reveal > 0.65) {
+        const bowY = cy + Math.round(breathe);
+        const bowX = cx + Math.round(tiltX * 0.35);
+        setCell(bowX - 2, bowY, ">", CONFIG.palette.ribbon, 6);
+        setCell(bowX - 1, bowY, "@", CONFIG.palette.ribbon, 8);
+        setCell(bowX, bowY, "*", CONFIG.palette.gold, 8);
+        setCell(bowX + 1, bowY, "@", CONFIG.palette.ribbon, 8);
+        setCell(bowX + 2, bowY, "<", CONFIG.palette.ribbon, 6);
+      }
 
-      [eyeLX, eyeRX].forEach((ex) => {
-        if (!isAwake || isBlinking) {
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = `bold ${cellW * 1.6}px "JetBrains Mono", monospace`;
-          ctx.fillText('——', ex, eyeY);
-        } else {
-          ctx.fillStyle = '#090d14';
-          ctx.beginPath();
-          ctx.ellipse(ex, eyeY, cellW * 2.5, cellH * 1.35, 0, 0, Math.PI * 2);
-          ctx.fill();
+      // Draw body
+      bodyLines.forEach((line, r) => {
+        for (let c = 0; c < line.length; c++) {
+          const ch = line[c];
+          if (ch === " ") continue;
+          const depth = 0.35 + (r * 0.1);
+          if (depth > reveal * 1.4) continue;
 
-          ctx.fillStyle = '#22c55e';
-          ctx.beginPath();
-          ctx.ellipse(ex + lookX * 0.5, eyeY + 1, cellW * 2.0, cellH * 1.1, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#052e16';
-          ctx.beginPath();
-          ctx.ellipse(ex + lookX, eyeY + 0.5, cellW * 1.1, cellH * 0.85, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(ex - cellW * 0.65 + lookX * 0.3, eyeY - cellH * 0.38, cellW * 0.55, 0, Math.PI * 2);
-          ctx.fill();
+          const px = cx - 7 + c;
+          const py = cy + 1 + r;
+          let color = CONFIG.palette.primary;
+          if (ch === "#") color = CONFIG.palette.furShade;
+          if (ch === "%") color = CONFIG.palette.furDark;
+          if (ch === "@") color = "#e5e7eb";
+          setCell(px, py, ch, color, 0);
         }
       });
 
-      // Yawn mouth
-      if (isYawning) {
-        ctx.fillStyle = '#fb7185';
-        ctx.font = `bold ${cellW * 1.6}px "JetBrains Mono", monospace`;
-        ctx.fillText('O', centerX, startY + 15.2 * cellH + breathe);
+      // Articulated curling tail
+      if (reveal > 0.85) {
+        const sway = Math.sin(t * 2.1);
+        for (let i = 0; i < 6; i++) {
+          const tx = cx + 7 + i;
+          const ty = cy + 6 - Math.round(Math.sin(i * 0.6 + sway) * 2.2);
+          setCell(tx, ty, i > 3 ? "~" : "=", CONFIG.palette.furShade, 0);
+        }
       }
 
-      // String lights across kitten base
-      for (let i = 0; i < 6; i++) {
-        const lx = centerX - 13 * cellW + i * 5.2 * cellW;
-        const ly = baseY - (i % 2 === 0 ? 12 : 24);
-        const col = STRING_COLORS[i % STRING_COLORS.length];
-        const glow = 0.6 + 0.4 * Math.sin(time * 4 + i * 1.2);
-        ctx.save();
-        ctx.globalAlpha = glow;
-        ctx.fillStyle = col;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 10;
-        ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.fillText('@', lx, ly);
-        ctx.restore();
+      // Swinging bauble near head (6.0s - 12.0s)
+      const baubleX = cx - 12 + Math.sin(t * 3.8) * 1.4;
+      const baubleY = 12;
+      for (let y = 0; y < baubleY; y++) {
+        setCell(Math.round(cx - 12 + Math.sin(t * 3.8) * (y / baubleY) * 1.4), y, "|", "#374151");
       }
+      setCell(baubleX, baubleY, "O", CONFIG.palette.accent, 9);
 
-      ctx.restore();
-
-      // "mew!" speech popup
-      if (isMewing) {
-        ctx.save();
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 11px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('mew!', centerX + 14 * cellW, startY + 4 * cellH);
-        ctx.restore();
+      // Micro-reaction text ("mew!")
+      if (t > 7.4 && t < 10.6) {
+        const rise = (t - 7.4) * 0.9;
+        drawText(cx + 10, Math.round(13 - rise), CONFIG.microText, CONFIG.palette.gold, 8);
       }
-
-      // Rising pink hearts
-      HEARTS.forEach((h) => {
-        if (time < h.start || time > h.start + 4.2) return;
-        const p = (time - h.start) / 4.2;
-        const hx = centerX + h.xOff + Math.sin(p * 6) * 8;
-        const hy = startY + 10 - p * 95;
-        ctx.save();
-        ctx.globalAlpha = 1 - p;
-        ctx.fillStyle = '#f472b6';
-        ctx.font = `bold ${Math.round(11 * h.scale)}px "JetBrains Mono", monospace`;
-        ctx.textAlign = 'center';
-        ctx.fillText('♥♥', hx, hy - 6);
-        ctx.fillText('♥', hx, hy + 4);
-        ctx.restore();
-      });
-
-      return chars;
     }
 
-    function drawGreeting(time) {
-      if (time < 8.4) return 0;
-      const line1 = 'Merry Christmas';
-      const line2 = recipient;
-      const p1 = Math.min(1, (time - 8.4) / 1.4);
-      const p2 = Math.min(1, Math.max(0, (time - 9.8) / 1.0));
-
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(245, 197, 66, 0.75)';
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = '#fde68a';
-
-      const shown1 = line1.slice(0, Math.ceil(line1.length * p1));
-      ctx.font = `italic bold ${Math.max(24, Math.min(34, W * 0.082))}px Georgia, serif`;
-      ctx.fillText(shown1, W * 0.5, H * 0.09);
-
-      if (p2 > 0) {
-        const shown2 = line2.slice(0, Math.ceil(line2.length * p2));
-        ctx.font = `italic bold ${Math.max(22, Math.min(32, W * 0.075))}px Georgia, serif`;
-        ctx.fillText(shown2, W * 0.5, H * 0.165);
+    function renderHeartsAndGreeting(t) {
+      // Floating pulsing hearts from 10.0s onward
+      if (t > 10.0) {
+        const intensity = Math.min(1, (t - 10.0) / 1.5);
+        for (const h of hearts) {
+          const lift = ((t * h.speed * 2.4) + h.phase * 4) % 14;
+          const hx = h.baseX + Math.sin(t * 2 + h.phase) * 1.8;
+          const hy = h.baseY - lift;
+          if (intensity > 0.1) {
+            setCell(hx, hy, lift % 2 > 0.8 ? "♥" : "+", CONFIG.palette.accent, 8);
+          }
+        }
       }
-      ctx.restore();
-      return line1.length * 14 + line2.length * 12;
+
+      // Celebratory greeting reveal (12.6s+)
+      if (t > 12.6) {
+        const g1 = CONFIG.greetingLine;
+        const shown1 = Math.min(g1.length, Math.floor((t - 12.6) * 14));
+        drawText(COLS / 2, 3, g1.slice(0, shown1), CONFIG.palette.gold, 10);
+      }
+
+      if (t > 14.0) {
+        const g2 = CONFIG.recipientName.toUpperCase();
+        const shown2 = Math.min(g2.length, Math.floor((t - 14.0) * 10));
+        drawText(COLS / 2, 5, g2.slice(0, shown2), CONFIG.palette.accent, 12);
+      }
     }
 
-    function syncCode(time) {
+    function flushGrid() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      charCount = 0;
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = grid[r * COLS + c];
+          if (!cell) continue;
+          charCount++;
+          const px = (c + 0.5) * cellW;
+          const py = (r + 0.5) * cellH;
+          if (cell.glow > 0) {
+            ctx.shadowColor = cell.color;
+            ctx.shadowBlur = cell.glow;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+          ctx.fillStyle = cell.color;
+          ctx.fillText(cell.ch, px, py);
+        }
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    // =========================================================
+    // SYNCHRONIZED CODE DRAWER SCROLL
+    // =========================================================
+    function updateCodeDrawer(t) {
       let activeIdx = 0;
       for (let i = 0; i < CODE_LINES.length; i++) {
-        if (CODE_LINES[i].t <= time) activeIdx = i;
+        if (t >= CODE_LINES[i].t) activeIdx = i;
       }
       codeLineEls.forEach((el, idx) => {
-        el.classList.toggle('active', idx === activeIdx);
+        el.classList.toggle("active", idx >= activeIdx - 2 && idx <= activeIdx + 1);
       });
-      const offset = Math.max(0, (activeIdx - 4) * 16.3);
-      codeInner.style.transform = `translateY(-${offset}px)`;
+      const lineH = 17.05;
+      const drawerH = codeScrollEl.parentElement.clientHeight;
+      const offset = Math.max(0, activeIdx * lineH - drawerH * 0.42);
+      codeScrollEl.style.transform = `translateY(-${offset}px)`;
     }
 
-    function render(now) {
-      requestAnimationFrame(render);
-      if (playing) {
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-        t += dt;
+    // =========================================================
+    // MAIN DETERMINISTIC LOOP (LOCKED TO 30 FPS)
+    // =========================================================
+    let elapsed = 0;
+    let frameNum = 0;
+    let lastTs = null;
+    let accumulator = 0;
+    const frameInterval = 1 / CONFIG.fps;
 
-        // Sound cues
-        if (t > 6.5 && !triggeredSounds.has('mew1')) {
-          triggeredSounds.add('mew1');
-          playMew();
-        }
-        if (t > 7.7 && !triggeredSounds.has('clink1')) {
-          triggeredSounds.add('clink1');
-          playClink();
-        }
-        if (t > 14.8 && !triggeredSounds.has('mew2')) {
-          triggeredSounds.add('mew2');
-          playMew();
-        }
-
-        if (t >= DURATION) {
-          t = DURATION;
-          playing = false;
-          runState.textContent = 'done';
-          overlayTitle.textContent = `Replay for ${recipient}`;
-          startOverlay.classList.remove('hidden');
-        }
+    function fireAudioCues(t) {
+      if (t >= 7.4 && !triggeredCues.has("mew")) {
+        triggeredCues.add("mew");
+        playChime(784, 0.16, 0.04, "triangle");
       }
-
-      ctx.clearRect(0, 0, W, H);
-      const starX = W * 0.78;
-      const starY = H * 0.19;
-
-      let totalChars = 0;
-      totalChars += drawRoom(t, starX, starY);
-      drawStar(starX, starY, t, Math.min(1, t / 0.8 + 0.25));
-      totalChars += drawKitten(t);
-      totalChars += drawGreeting(t);
-
-      const frame = Math.floor(t * 30);
-      metricsLabel.textContent = `frame ${frame}    characters ${totalChars.toLocaleString()}    t ${t.toFixed(2)}s`;
-      syncCode(t);
+      if (t >= 12.6 && !triggeredCues.has("greet")) {
+        triggeredCues.add("greet");
+        playChime(523.25, 0.35, 0.045);
+        setTimeout(() => playChime(659.25, 0.35, 0.045), 140);
+        setTimeout(() => playChime(783.99, 0.45, 0.05), 280);
+      }
     }
 
-    requestAnimationFrame(render);
+    function renderStep(t) {
+      clearGrid();
+      renderBackground(t);
+      renderKitten(t);
+      renderHeartsAndGreeting(t);
+      flushGrid();
+      updateCodeDrawer(t);
+      fireAudioCues(t);
+
+      hudStats.textContent = `frame ${frameNum}   characters ${charCount}   t ${t.toFixed(1)}s`;
+      if (t >= CONFIG.durationSeconds) {
+        hudState.textContent = `complete · loop`;
+        replayBtn.classList.add("visible");
+      } else {
+        hudState.textContent = `running · ${CONFIG.fps} fps`;
+        replayBtn.classList.remove("visible");
+      }
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      accumulator += dt;
+
+      if (accumulator >= frameInterval) {
+        accumulator -= frameInterval;
+        elapsed += frameInterval;
+        frameNum++;
+        // Hold softly in warm idle loop after duration
+        const sceneT = elapsed < CONFIG.durationSeconds ? elapsed : CONFIG.durationSeconds + ((elapsed - CONFIG.durationSeconds) % 6);
+        renderStep(elapsed < CONFIG.durationSeconds ? elapsed : sceneT);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    replayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      elapsed = 0;
+      frameNum = 0;
+      triggeredCues.clear();
+      replayBtn.classList.remove("visible");
+    });
+
+    // Initial frame
+    renderStep(0);
+    requestAnimationFrame(tick);
   </script>
 </body>
 </html>
