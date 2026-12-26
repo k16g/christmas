@@ -533,7 +533,7 @@
               const col = blink ? (hash(dx + row) > 0.5 ? CONFIG.palette.accent : CONFIG.palette.gold) : CONFIG.palette.ribbon;
               setCell(px, py, "o", col, blink ? 7 : 0);
             } else {
-              setCell(px, py, isEdge ? (dx < 0 ? "/" : "\\") : (row % 2 === 0 ? "#" : "*"), isEdge ? "#1f6f58" : "#155e4a", 0);
+              setCell(px, py, isEdge ? (dx < 0 ? "/" : String.fromCharCode(92)) : (row % 2 === 0 ? "#" : "*"), isEdge ? "#1f6f58" : "#155e4a", 0);
             }
           }
         }
@@ -582,23 +582,23 @@
 
       // Detailed shaded ASCII kitten sprite (centered around row 0)
       const headLines = [
-        "   /\\     /\\   ",
-        "  /##\\___/##\\  ",
-        " /#%######%##\\ ",
+        "   /B     /B   ",
+        "  /##B___/##B  ",
+        " /#%######%##B ",
         "|#%#  #  #%###|",
         "|#  O   O  ###|",
         "|#%   ^   %###|",
-        " \\#%\\___/%###/ ",
-        "  \\=========/  "
+        " B#%B___/%###/ ",
+        "  B=========/  "
       ];
 
       const bodyLines = [
-        "   /##@@@##\\   ",
-        "  /##@@@@@##\\  ",
+        "   /##@@@##B   ",
+        "  /##@@@@@##B  ",
         " |#%@@@@@@@%#| ",
         " |#%@@@@@@@%#| ",
         " |#%#@@@@@#%#| ",
-        "  \\###@@@###/  ",
+        "  B###@@@###/  ",
         "   (__) (__)   "
       ];
 
@@ -613,7 +613,7 @@
           const px = cx - 7 + c + Math.round(tiltX * 0.65);
           const py = cy - 7 + r + Math.round(breathe);
 
-          let outCh = ch;
+          let outCh = ch === "B" ? String.fromCharCode(92) : ch;
           let color = CONFIG.palette.primary;
           let glow = 0;
 
@@ -670,7 +670,7 @@
           if (ch === "#") color = CONFIG.palette.furShade;
           if (ch === "%") color = CONFIG.palette.furDark;
           if (ch === "@") color = "#e5e7eb";
-          setCell(px, py, ch, color, 0);
+          setCell(px, py, ch === "B" ? String.fromCharCode(92) : ch, color, 0);
         }
       });
 
